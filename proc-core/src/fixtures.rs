@@ -1,7 +1,7 @@
 use std::{collections::HashMap, fs, path::PathBuf, rc::Rc};
 
 use crate::{
-    dataset::{DataSetConf, DataSetStyle, ModifierStyle, NameVer}, graph_configuration::{GraphConfiguration, Units}, model::{Classification, Data, Factory, FactoryGroup, Item, Process, Stack},
+    dataset::{DataSetConf, ModifierStyle, NameVer}, graph_configuration::{GraphConfiguration, Units}, model::{Classification, Data, Factory, FactoryGroup, Item, Process, Stack},
 };
 
 pub fn load_fixture(path: &str) -> String {

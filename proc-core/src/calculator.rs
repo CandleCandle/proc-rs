@@ -13,7 +13,7 @@ use itertools::Itertools;
 use nalgebra::{DMatrix, DVector};
 
 use crate::{
-    dataset::ModifierStyle, graph_configuration::{GraphConfiguration, Units}, model::{ActiveProcess, Item, StackSet},
+    graph_configuration::{GraphConfiguration, Units}, model::{ActiveProcess, Item, StackSet},
 };
 
 use regex::{self, Regex};
@@ -21,7 +21,6 @@ use regex::{self, Regex};
 pub struct Calculator {
     gc: GraphConfiguration,
     units: Units,
-    modifier_style: ModifierStyle,
     initial: DMatrix<f64>,
     reduced: DMatrix<f64>,
 }
@@ -34,7 +33,6 @@ impl Calculator {
         Calculator {
             gc: gc.clone(),
             units: gc.get_units().clone(),
-            modifier_style: gc.get_current_data_set().unwrap().modifier_style,
             initial,
             reduced,
         }
