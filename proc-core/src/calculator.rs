@@ -329,7 +329,6 @@ impl Calculator {
                 .join(" | ");
             let duration = proc.duration();
             let factory = proc.factory().display.clone();
-            let factory_group = proc.factory_group().id.clone();
             graph.add_stmt(Stmt::Node(
                 Node {
                     id: NodeId(proc_id.clone(), Option::None),
@@ -339,7 +338,7 @@ impl Calculator {
                             "\" {{\
                               {{ {inputs_line} }} \
                             | {} \
-                            | {{ {duration:.2}s/cycle | {proc_count:.2} x {factory} ({factory_group}) }} \
+                            | {{ {duration:.2}s/cycle | {proc_count:.2} x {factory} }} \
                             | {{ {outputs_line} }} \
                             }}\"",
                             proc.display(),

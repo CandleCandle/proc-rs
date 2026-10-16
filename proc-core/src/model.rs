@@ -81,7 +81,7 @@ pub struct Process {
     pub id: String,
     pub display: String,
     pub duration: f64,
-    pub group: Rc<FactoryGroup>,
+    pub groups: Vec<Rc<FactoryGroup>>,
     pub inputs: Vec<Stack>,
     pub inputs_unmod: Vec<Stack>,
     pub outputs: Vec<Stack>,
@@ -93,7 +93,7 @@ impl From<ProcessBuilder> for Process {
             id: pb.id.unwrap(),
             display: pb.display.unwrap(),
             duration: pb.duration.unwrap(),
-            group: pb.group.unwrap(),
+            groups: pb.groups,
             inputs: pb.inputs,
             inputs_unmod: pb.inputs_unmod,
             outputs: pb.outputs,
@@ -107,7 +107,7 @@ pub struct ProcessBuilder {
     id: Option<String>,
     display: Option<String>,
     duration: Option<f64>,
-    group: Option<Rc<FactoryGroup>>,
+    groups: Vec<Rc<FactoryGroup>>,
     inputs: Vec<Stack>,
     inputs_unmod: Vec<Stack>,
     outputs: Vec<Stack>,
@@ -132,7 +132,7 @@ impl ProcessBuilder {
         self
     }
     pub fn group(mut self, group: Rc<FactoryGroup>) -> Self {
-        self.group = Some(group);
+        self.groups.push(group);
         self
     }
     pub fn with_input(mut self, input: Stack) -> Self {
@@ -156,7 +156,7 @@ impl ProcessBuilder {
             id: self.id.unwrap(),
             display: self.display.unwrap(),
             duration: self.duration.unwrap(),
-            group: self.group.unwrap(),
+            groups: self.groups,
             inputs: self.inputs,
             inputs_unmod: self.inputs_unmod,
             outputs: self.outputs,
@@ -205,8 +205,8 @@ impl ActiveProcess {
         self.factory.clone()
     }
 
-    pub fn factory_group(&self) -> Rc<FactoryGroup> {
-        self.process.group.clone()
+    pub fn extract_factory_groups(&self) -> Vec<Rc<FactoryGroup>> {
+        self.process.groups.clone()
     }
 
     pub fn duration(&self) -> f64 {
@@ -873,4 +873,5 @@ mod test {
         assert_eq!(vec![Stack::new(data.item("part_1").unwrap(), 4.5)], ap.inputs());
         assert_eq!(vec![Stack::new(data.item("part_2").unwrap(), 10.0)], ap.outputs());
     }
+
 }

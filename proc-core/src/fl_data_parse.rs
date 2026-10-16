@@ -169,7 +169,7 @@ impl FLabRecipe {
             id: self.id.clone(),
             display: self.name.clone(),
             duration: self.time,
-            group,
+            groups: vec![group],
             inputs: self
                 .input
                 .iter()
@@ -347,7 +347,7 @@ mod test {
         assert_eq!(process.id, "building-block");
         assert_eq!(process.display, "Building Block");
         assert_eq!(process.duration, 5.0);
-        assert_eq!(process.group.id, "fg-0");
+        assert_eq!(process.groups.get(0).unwrap().id, "fg-0");
         assert_eq!(
             process
                 .inputs

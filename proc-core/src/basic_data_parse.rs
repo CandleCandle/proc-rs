@@ -124,10 +124,10 @@ impl DataParser for DataParserBasic {
             processes.insert(id.clone(), Rc::new(Process {
                 id: id.clone(),
                 display: proc["i18n"]["en"].as_str().ok_or(format!("missing '.processes[{idx}].i18n.en' (process id: {id})"))?.to_string(),
-                group: factory_groups
+                groups: vec![factory_groups
                     .get(proc["group"].as_str().ok_or(format!("missing '.processes[{idx}].group' (process id: {id})"))?)
                     .ok_or(format!("unknown factory group for .processes[{idx}].group (process id: {id})"))?
-                    .clone(),
+                    .clone()],
                 duration: proc["duration"].as_f64().ok_or(format!("missing '.processes[{idx}].duration' (process id: {id})"))?,
                 inputs: proc["inputs"].as_object().ok_or(format!("missing '.processes[{idx}].inputs' (process id: {id})"))?.iter().map(|(k, v)| -> Result<Stack, String> { Ok(Stack{
                     item: items.get(k).ok_or(format!("unknown item ({k}) at .processes[{idx}].inputs (process id: {id})"))?.clone(),

@@ -357,22 +357,32 @@ impl Recipe {
         items: &HashMap<String, Rc<Item>>,
         items_with_temperatures: &HashMap<String, Vec<(f64, Rc<Item>)>>
     ) -> Result<Vec<Process>, String> {
-        let first_category: &String = self.category.as_ref().or_else(|| self.categories.as_ref().unwrap().get(0)).unwrap();
+        let categories = self.categories.as_ref().cloned().or(self.category.as_ref().map(|c| vec![c.clone()]));
+        // let first_category: &String = self.category.as_ref().or_else(|| self.categories.as_ref().unwrap().get(0)).unwrap();
         eprintln!("recipe: processing {}", self.name);
-        if ! factory_groups.contains_key(first_category) {
-            eprintln!("recipe: skipping {} due to a missing factory group ({})", self.name, first_category);
+        if categories.is_none() {
+            eprintln!("recipe: skipping {} due to no factory group defined ('category' or 'categories')", self.name);
             return Ok(Vec::new());
         }
+        if ! factory_groups.keys().any(|k| categories.as_ref().unwrap().contains(k)) {
+            eprintln!("recipe: skipping {} due to missing factory groups ({:?})", self.name, categories.unwrap());
+            return Ok(Vec::new());
+        }
+        let factory_groups = categories.unwrap().iter().map(|c|
+            factory_groups.get(c).cloned()
+        ).filter(|o| o.is_some())
+        .map(|o| o.unwrap())
+        .collect::<Vec<Rc<FactoryGroup>>>();
         if self.has_temperature_input() {
-            self.permute_temperature_inputs(factory_groups.get(first_category).unwrap().clone(), items, items_with_temperatures)
+            self.permute_temperature_inputs(&factory_groups, items, items_with_temperatures)
         } else {
-            self.new_basic_process(factory_groups.get(first_category).unwrap().clone(), items)
+            self.new_basic_process(&factory_groups, items)
         }
     }
 
     fn permute_temperature_inputs(
         &self,
-        factory_group: Rc<FactoryGroup>,
+        groups: &Vec<Rc<FactoryGroup>>,
         items: &HashMap<String, Rc<Item>>,
         items_with_temperatures: &HashMap<String, Vec<(f64, Rc<Item>)>>
     ) -> Result<Vec<Process>, String> {
@@ -390,7 +400,7 @@ impl Recipe {
                 id: format!("{}--{}", self.name, perm_idx),
                 display: self.name.clone(),
                 duration: self.energy,
-                group: factory_group.clone(),
+                groups: groups.clone(),
                 inputs: permutation.iter().enumerate()
                     .map(|(idx, pos)| input_options.get(idx).unwrap().get(*pos).unwrap())
                     .cloned()
@@ -423,7 +433,7 @@ impl Recipe {
 
     fn new_basic_process(
         &self,
-        factory_group: Rc<FactoryGroup>,
+        factory_groups: &Vec<Rc<FactoryGroup>>,
         items: &HashMap<String, Rc<Item>>,
     ) -> Result<Vec<Process>, String> {
         println!("new basic process: {}", self.name);
@@ -431,7 +441,7 @@ impl Recipe {
             id: self.name.clone(),
             display: self.name.clone(),
             duration: self.energy,
-            group: factory_group,
+            groups: factory_groups.clone(),
             inputs: self.ingredients.as_ref().unwrap().iter()
                 .map(|i| i.new_input_from(items).inspect_err(|e| eprintln!("recipe: skipping {}: {}", self.name, e)))
                 .collect::<Result<Vec<Stack>, String>>()?,
@@ -595,10 +605,10 @@ impl Resource {
             id: format!("resource-{}", self.name),
             display: self.name.clone(),
             duration: self.mineable_properties.mining_time,
-            group: factory_groups
+            groups: vec![factory_groups
                 .get(&format!("resource-{}", self.resource_category))
                 .cloned()
-                .ok_or_else(|| format!("missing factory group: {}", self.resource_category))?,
+                .ok_or_else(|| format!("missing factory group: {}", self.resource_category))?],
             inputs: self
                 .mineable_properties
                 .required_fluid
@@ -996,7 +1006,7 @@ mod test {
         assert_eq!(process.id, "kovarex-enrichment-process");
         assert_eq!(process.display, "kovarex-enrichment-process");
         assert_eq!(process.duration, 60.0);
-        assert_eq!(process.group.id, "centrifuging");
+        assert_eq!(process.groups.get(0).unwrap().id, "centrifuging");
         assert_eq!(
             process
                 .inputs
@@ -1126,7 +1136,7 @@ mod test {
         assert_eq!(process.id, "uranium-processing");
         assert_eq!(process.display, "uranium-processing");
         assert_eq!(process.duration, 12.0);
-        assert_eq!(process.group.id, "centrifuging");
+        assert_eq!(process.groups.get(0).unwrap().id, "centrifuging");
         assert_eq!(
             process
                 .inputs
@@ -1211,7 +1221,7 @@ mod test {
         assert_eq!(process.id, "big-mining-drill-recycling");
         assert_eq!(process.display, "big-mining-drill-recycling");
         assert_eq!(process.duration, 1.875);
-        assert_eq!(process.group.id, "recycling");
+        assert_eq!(process.groups.get(0).unwrap().id, "recycling");
         assert_eq!(
             process
                 .inputs
@@ -1307,7 +1317,7 @@ mod test {
         assert_eq!(process.id, "resource-uranium-ore");
         assert_eq!(process.display, "uranium-ore");
         assert_eq!(process.duration, 2.0);
-        assert_eq!(process.group.id, "resource-basic-solid");
+        assert_eq!(process.groups.get(0).unwrap().id, "resource-basic-solid");
         assert_eq!(
             process
                 .inputs
@@ -1357,7 +1367,7 @@ mod test {
         assert_eq!(process.id, "resource-coal");
         assert_eq!(process.display, "coal");
         assert_eq!(process.duration, 1.0);
-        assert_eq!(process.group.id, "resource-basic-solid");
+        assert_eq!(process.groups.get(0).unwrap().id, "resource-basic-solid");
         assert_eq!(
             process
                 .inputs
@@ -1409,7 +1419,7 @@ mod test {
         assert_eq!(process.id, "Moss-1-without-sludge");
         assert_eq!(process.display, "Moss-1-without-sludge");
         assert_eq!(process.duration, 100.0);
-        assert_eq!(process.group.id, "centrifuging");
+        assert_eq!(process.groups.get(0).unwrap().id, "centrifuging");
         assert_eq!(
             process
                 .inputs
@@ -1459,7 +1469,7 @@ mod test {
         assert_eq!(process.id, "angels-plutonium-breeding");
         assert_eq!(process.display, "angels-plutonium-breeding");
         assert_eq!(process.duration, 20.0);
-        assert_eq!(process.group.id, "centrifuging");
+        assert_eq!(process.groups.get(0).unwrap().id, "centrifuging");
 
         assert_eq!(
             process
