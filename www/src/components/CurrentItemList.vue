@@ -11,19 +11,27 @@ console.log('import/exported items list', cfg.get_imports_exports());
 
 const req = computed(() => {
     cfg_fu.value + 1; // mention the thing that changes to force a re-compute
-    return cfg.get_requirements().map(r => ActiveNodeWrapper.create(ActiveNodeWrapper.ItemRequirement, r));
+    return cfg.get_requirements()
+        .sort((a, b) => a.item.id.localeCompare(b.item.id))
+        .map(r => ActiveNodeWrapper.create(ActiveNodeWrapper.ItemRequirement, r));
 });
 const io = computed(() => {
     cfg_fu.value + 1; // mention the thing that changes to force a re-compute
-    return cfg.get_imports_exports().map(r => ActiveNodeWrapper.create(ActiveNodeWrapper.ItemIo, r));
+    return cfg.get_imports_exports()
+        .sort((a, b) => a.id.localeCompare(b.id))
+        .map(r => ActiveNodeWrapper.create(ActiveNodeWrapper.ItemIo, r));
 });
 const def = computed(() => {
     cfg_fu.value + 1; // mention the thing that changes to force a re-compute
-    return cfg.get_defaulted_items().map(r => ActiveNodeWrapper.create(ActiveNodeWrapper.ItemDefaulted, r))
+    return cfg.get_defaulted_items()
+        .sort((a, b) => a.id.localeCompare(b.id))
+        .map(r => ActiveNodeWrapper.create(ActiveNodeWrapper.ItemDefaulted, r))
 });
 const inter = computed(() => {
     cfg_fu.value + 1; // mention the thing that changes to force a re-compute
-    return cfg.get_intermediate_items().map(r => ActiveNodeWrapper.create(ActiveNodeWrapper.ItemIntermediate, r))
+    return cfg.get_intermediate_items()
+        .sort((a, b) => a.id.localeCompare(b.id))
+        .map(r => ActiveNodeWrapper.create(ActiveNodeWrapper.ItemIntermediate, r))
 });
 
 console.log("req:", req);
