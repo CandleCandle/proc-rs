@@ -26,6 +26,7 @@ const item_mode = computed({
                 emit('active_node', ActiveNodeWrapper.create(ActiveNodeWrapper.ItemIo, updated));
                 break;
             case 'intermediate':
+            case 'default':
                 cfg.remove_requirement(node.id());
                 cfg.remove_import_export(node.id());
                 emit('active_node', node.into_defaulted());
@@ -37,18 +38,27 @@ const item_mode = computed({
 
 const options = [
     {
+        'label': 'Default',
+        'value': 'default',
+        'description': 'Assumed type; IO or Intermediate',
+        // 'class': 'w-20',
+    },
+    {
         'label': 'Import/Export',
         'value': 'io',
+        'description': 'Forced Import/Export',
         // 'class': 'w-20',
     },
     {
         'label': 'Intermediate',
         'value': 'intermediate',
+        'description': 'Assumed to be fully consumed',
         // 'class': 'w-20',
     },
     {
         'label': 'Requirement',
         'value': 'requirement',
+        'description': ' ',
         // 'class': 'w-20',
     },
 ];
