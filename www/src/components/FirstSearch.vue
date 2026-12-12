@@ -81,7 +81,7 @@ function add_process(cfg, proc_id, factory_id, modifiers) {
 
 .proc {
     display: grid;
-    grid-template-columns: auto auto auto 0fr;
+    grid-template-columns: 0fr auto auto auto 0fr;
     place-items: center stretch;
     gap: 10px;
 }
@@ -100,7 +100,7 @@ function add_process(cfg, proc_id, factory_id, modifiers) {
 
 .grid_fw {
     grid-column-start: 1;
-    grid-column-end: span 4;
+    grid-column-end: span 5;
     /* place-items: center stretch; */
 }
 
