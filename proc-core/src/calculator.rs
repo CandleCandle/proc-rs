@@ -385,8 +385,6 @@ impl Calculator {
 
 #[cfg(test)]
 mod test {
-    use std::f64::EPSILON;
-
     use approx::assert_abs_diff_eq;
 
     use super::*;
@@ -418,7 +416,7 @@ mod test {
             actual,
             expected
         );
-        let equality = actual.relative_eq(&expected, EPSILON, 1e-10);
+        let equality = actual.relative_eq(&expected, f64::EPSILON, 1e-10);
         assert!(
             equality,
             "{} is not equal to {} (epsilon: {})",
@@ -453,7 +451,7 @@ mod test {
             actual,
             expected
         );
-        let equality = actual.relative_eq(&expected, EPSILON, 1e-10);
+        let equality = actual.relative_eq(&expected, f64::EPSILON, 1e-10);
         assert!(
             equality,
             "{} is not equal to {} (epsilon: {})",
@@ -485,7 +483,7 @@ mod test {
             actual,
             expected
         );
-        let equality = actual.relative_eq(&expected, EPSILON, 1e-10);
+        let equality = actual.relative_eq(&expected, f64::EPSILON, 1e-10);
         assert!(
             equality,
             "{} is not equal to {} (epsilon: {})",
@@ -520,7 +518,7 @@ mod test {
             actual,
             expected
         );
-        let equality = actual.relative_eq(&expected, EPSILON, 1e-10);
+        let equality = actual.relative_eq(&expected, f64::EPSILON, 1e-10);
         assert!(
             equality,
             "{} is not equal to {} (epsilon: {})",
@@ -558,7 +556,7 @@ mod test {
             actual,
             expected
         );
-        let equality = actual.relative_eq(&expected, EPSILON, 1e-10);
+        let equality = actual.relative_eq(&expected, f64::EPSILON, 1e-10);
         assert!(
             equality,
             "{} is not equal to {} (epsilon: {})",
@@ -597,7 +595,7 @@ mod test {
             actual,
             expected
         );
-        let equality = actual.relative_eq(&expected, EPSILON, 1e-10);
+        let equality = actual.relative_eq(&expected, f64::EPSILON, 1e-10);
         assert!(
             equality,
             "{} is not equal to {} (epsilon: {})",
@@ -693,7 +691,7 @@ mod test {
             actual,
             expected
         );
-        let equality = actual.relative_eq(&expected, EPSILON, 1e-10);
+        let equality = actual.relative_eq(&expected, f64::EPSILON, 1e-10);
         assert!(
             equality,
             "{} is not equal to {} (epsilon: {})",
