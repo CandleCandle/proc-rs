@@ -322,13 +322,11 @@ impl GraphConfiguration {
         }
     }
 
-    pub fn get_fastest_factory_for_process(&self, proc_id: &str) -> String {
+    pub fn get_fastest_factory_for_process(&self, proc_id: &String) -> String {
         match &self.current_data {
-            Some(data) => {
-                let fg = data.processes.get(proc_id).unwrap().group.clone();
-                data.factories
-                    .values()
-                    .filter(|factory| factory.groups.contains(&fg))
+            Some(_data) => {
+                self.factories_for_process(proc_id).clone()
+                    .iter()
                     .sorted_by(|a, b| a.duration_multiplier.total_cmp(&b.duration_multiplier))
                     .next()
                     .unwrap()
@@ -357,13 +355,19 @@ impl GraphConfiguration {
         self.datasets.as_ref().cloned().ok_or("data sets not updated.".to_string())
     }
 
-    pub fn factories_for_process(&mut self, proc_id: &String) -> Vec<Rc<Factory>> {
+    pub fn factories_for_process(&self, proc_id: &String) -> Vec<Rc<Factory>> {
         match &self.current_data {
             Some(data) => {
-                let fg = data.processes.get(proc_id).unwrap().group.clone();
+                let fgs = &data.processes.get(proc_id).unwrap().groups;
                 data.factories
                     .values()
-                    .filter(|factory| factory.groups.contains(&fg))
+                    .filter(|factory| {
+                        // if the set intersection size > 0, then this factory is valid.
+                        for g in &factory.groups {
+                            if fgs.contains(&g) { return true; }
+                        }
+                        return false;
+                    })
                     .sorted_by(|a, b| a.display.cmp(&b.display))
                     .cloned()
                     .collect()
@@ -644,10 +648,10 @@ mod test {
     fn it_searches_processes_by_output_id_zeros_are_excluded() {
         let gc = fixtures::create_config();
         let result = gc.search_processes_by_output("part_3").unwrap();
-        assert_eq!(result.len(), 2);
+        assert_eq!(result.len(), 3);
         assert_eq!(
             result.iter().map(|i| i.id.clone()).collect::<Vec<String>>(),
-            ["slow_a_maker", "make_a"]
+            ["slow_a_maker", "make_a", "several groups"]
         );
     }
 
@@ -711,7 +715,7 @@ mod test {
 
     #[test]
     fn it_finds_factories_for_processes() {
-        let mut gc = fixtures::create_config();
+        let gc = fixtures::create_config();
         let result = gc
             .factories_for_process(&"make_a".to_string())
             .iter()
@@ -756,6 +760,17 @@ mod test {
             eq,
             "{} is not equal to {} (epsilon: {})",
             left, right, 1e-10
+        );
+    }
+
+    #[test]
+    fn it_extracts_all_factories_from_a_process_with_several_groups() {
+        let gc = fixtures::create_config();
+        let factories = gc.factories_for_process(&"several groups".to_string());
+
+        assert_eq!(
+            vec!["all_basics", "just_basic2"],
+            factories.iter().map(|f| f.id.clone()).collect::<Vec<String>>()
         );
     }
 }

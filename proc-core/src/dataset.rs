@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use serde_with::{serde_as, KeyValueMap};
 
 use crate::{
-    basic_data_parse::DataParserBasic, fl_data_parse::DataParserFLab, frd_data_parse::DataParserFrd, graph_configuration::{FetchDataSet, Units}, hydration::{Dehydrate, Rehydrate}, model::{Data, DataParser}, rl_data_parse::DataParserRecipeLister,
+    basic_data_parse::DataParserBasic, fl_data_parse::DataParserFLab, frd_data_parse::DataParserFrd, graph_configuration::{FetchDataSet, Units}, hydration::Dehydrate, model::{Data, DataParser}, rl_data_parse::DataParserRecipeLister,
 };
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, EnumId)]

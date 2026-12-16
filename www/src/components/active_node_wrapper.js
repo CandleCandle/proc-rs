@@ -107,7 +107,7 @@ class ActiveItemDefaultedNodeWrapper extends ActiveItemNodeWrapper {
         console.log("created ActiveItemDefaultedNodeWrapper", type, item);
     }
     mode() {
-        return 'io';
+        return 'default';
     }
 }
 

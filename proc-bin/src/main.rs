@@ -247,7 +247,7 @@ async fn generate(args: GenerateArgs) -> Result<(), String> {
         tracing::debug!("Found proc {id}, dur {dur_mod}, in {in_mod}, out {out_mod}");
         gc.add_process(
             id,
-            gc.get_fastest_factory_for_process(id).as_str(),
+            gc.get_fastest_factory_for_process(&id.to_string()).as_str(),
             dur_mod,
             in_mod,
             out_mod,

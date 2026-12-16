@@ -13,7 +13,7 @@ use itertools::Itertools;
 use nalgebra::{DMatrix, DVector};
 
 use crate::{
-    dataset::ModifierStyle, graph_configuration::{GraphConfiguration, Units}, model::{ActiveProcess, Item, StackSet},
+    graph_configuration::{GraphConfiguration, Units}, model::{ActiveProcess, Item, StackSet},
 };
 
 use regex::{self, Regex};
@@ -21,7 +21,6 @@ use regex::{self, Regex};
 pub struct Calculator {
     gc: GraphConfiguration,
     units: Units,
-    modifier_style: ModifierStyle,
     initial: DMatrix<f64>,
     reduced: DMatrix<f64>,
 }
@@ -34,7 +33,6 @@ impl Calculator {
         Calculator {
             gc: gc.clone(),
             units: gc.get_units().clone(),
-            modifier_style: gc.get_current_data_set().unwrap().modifier_style,
             initial,
             reduced,
         }
@@ -331,7 +329,6 @@ impl Calculator {
                 .join(" | ");
             let duration = proc.duration();
             let factory = proc.factory().display.clone();
-            let factory_group = proc.factory_group().id.clone();
             graph.add_stmt(Stmt::Node(
                 Node {
                     id: NodeId(proc_id.clone(), Option::None),
@@ -341,7 +338,7 @@ impl Calculator {
                             "\" {{\
                               {{ {inputs_line} }} \
                             | {} \
-                            | {{ {duration:.2}s/cycle | {proc_count:.2} x {factory} ({factory_group}) }} \
+                            | {{ {duration:.2}s/cycle | {proc_count:.2} x {factory} }} \
                             | {{ {outputs_line} }} \
                             }}\"",
                             proc.display(),
@@ -388,8 +385,6 @@ impl Calculator {
 
 #[cfg(test)]
 mod test {
-    use std::f64::EPSILON;
-
     use approx::assert_abs_diff_eq;
 
     use super::*;
@@ -421,7 +416,7 @@ mod test {
             actual,
             expected
         );
-        let equality = actual.relative_eq(&expected, EPSILON, 1e-10);
+        let equality = actual.relative_eq(&expected, f64::EPSILON, 1e-10);
         assert!(
             equality,
             "{} is not equal to {} (epsilon: {})",
@@ -456,7 +451,7 @@ mod test {
             actual,
             expected
         );
-        let equality = actual.relative_eq(&expected, EPSILON, 1e-10);
+        let equality = actual.relative_eq(&expected, f64::EPSILON, 1e-10);
         assert!(
             equality,
             "{} is not equal to {} (epsilon: {})",
@@ -488,7 +483,7 @@ mod test {
             actual,
             expected
         );
-        let equality = actual.relative_eq(&expected, EPSILON, 1e-10);
+        let equality = actual.relative_eq(&expected, f64::EPSILON, 1e-10);
         assert!(
             equality,
             "{} is not equal to {} (epsilon: {})",
@@ -523,7 +518,7 @@ mod test {
             actual,
             expected
         );
-        let equality = actual.relative_eq(&expected, EPSILON, 1e-10);
+        let equality = actual.relative_eq(&expected, f64::EPSILON, 1e-10);
         assert!(
             equality,
             "{} is not equal to {} (epsilon: {})",
@@ -561,7 +556,7 @@ mod test {
             actual,
             expected
         );
-        let equality = actual.relative_eq(&expected, EPSILON, 1e-10);
+        let equality = actual.relative_eq(&expected, f64::EPSILON, 1e-10);
         assert!(
             equality,
             "{} is not equal to {} (epsilon: {})",
@@ -600,7 +595,7 @@ mod test {
             actual,
             expected
         );
-        let equality = actual.relative_eq(&expected, EPSILON, 1e-10);
+        let equality = actual.relative_eq(&expected, f64::EPSILON, 1e-10);
         assert!(
             equality,
             "{} is not equal to {} (epsilon: {})",
@@ -696,7 +691,7 @@ mod test {
             actual,
             expected
         );
-        let equality = actual.relative_eq(&expected, EPSILON, 1e-10);
+        let equality = actual.relative_eq(&expected, f64::EPSILON, 1e-10);
         assert!(
             equality,
             "{} is not equal to {} (epsilon: {})",

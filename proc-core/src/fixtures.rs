@@ -1,7 +1,7 @@
 use std::{collections::HashMap, fs, path::PathBuf, rc::Rc};
 
 use crate::{
-    dataset::{DataSetConf, DataSetStyle, ModifierStyle, NameVer}, graph_configuration::{GraphConfiguration, Units}, model::{Classification, Data, Factory, FactoryGroup, Item, Process, Stack},
+    dataset::{DataSetConf, ModifierStyle, NameVer}, graph_configuration::{GraphConfiguration, Units}, model::{Classification, Data, Factory, FactoryGroup, Item, Process, Stack},
 };
 
 pub fn load_fixture(path: &str) -> String {
@@ -124,7 +124,7 @@ pub fn simple_data_fixture() -> Data {
         id: "make_a".to_string(),
         display: "Make A".to_string(),
         duration: 1.0,
-        group: factory_groups.get(&"basic2".to_string()).unwrap().clone(),
+        groups: vec![factory_groups.get(&"basic2".to_string()).unwrap().clone()],
         inputs: vec![
             Stack::new(items.get("part_1").unwrap().clone(), 5.0),
             Stack::new(items.get("part_2").unwrap().clone(), 2.0),
@@ -137,7 +137,7 @@ pub fn simple_data_fixture() -> Data {
         id: "slow_a_maker".to_string(),
         display: "Make 1, slowly".to_string(),
         duration: 5.0,
-        group: factory_groups.get(&"basic".to_string()).unwrap().clone(),
+        groups: vec![factory_groups.get(&"basic".to_string()).unwrap().clone()],
         inputs: vec![
             Stack::new(items.get("part_1").unwrap().clone(), 5.0),
             Stack::new(items.get("part_2").unwrap().clone(), 2.0),
@@ -150,7 +150,7 @@ pub fn simple_data_fixture() -> Data {
         id: "make_b".to_string(),
         display: "Make B".to_string(),
         duration: 1.0,
-        group: factory_groups.get(&"basic".to_string()).unwrap().clone(),
+        groups: vec![factory_groups.get(&"basic".to_string()).unwrap().clone()],
         inputs: vec![Stack::new(items.get("part_3").unwrap().clone(), 3.0)],
         inputs_unmod: Vec::new(),
         outputs: vec![
@@ -163,7 +163,7 @@ pub fn simple_data_fixture() -> Data {
         id: "one_to_one".to_string(),
         display: "one to one".to_string(),
         duration: 1.0,
-        group: factory_groups.get(&"basic".to_string()).unwrap().clone(),
+        groups: vec![factory_groups.get(&"basic".to_string()).unwrap().clone()],
         inputs: vec![Stack::new(items.get("part_1").unwrap().clone(), 5.0)],
         inputs_unmod: Vec::new(),
         outputs: vec![Stack::new(items.get("part_2").unwrap().clone(), 1.0)],
@@ -173,7 +173,7 @@ pub fn simple_data_fixture() -> Data {
         id: "zero_output_input".to_string(),
         display: "zero output or zero input".to_string(),
         duration: 1.0,
-        group: factory_groups.get(&"basic".to_string()).unwrap().clone(),
+        groups: vec![factory_groups.get(&"basic".to_string()).unwrap().clone()],
         inputs: vec![
             Stack::new(items.get("part_1").unwrap().clone(), 5.0),
             Stack::new(items.get("part_4").unwrap().clone(), 0.0),
@@ -189,7 +189,7 @@ pub fn simple_data_fixture() -> Data {
         id: "modifiers".to_string(),
         display: "all types of input & output".to_string(),
         duration: 2.0,
-        group: factory_groups.get(&"basic".to_string()).unwrap().clone(),
+        groups: vec![factory_groups.get(&"basic".to_string()).unwrap().clone()],
         inputs: vec![
             Stack::new(items.get("part_1").unwrap().clone(), 5.0), // 2.5/s
         ],
@@ -203,7 +203,23 @@ pub fn simple_data_fixture() -> Data {
             Stack::new(items.get("part_2").unwrap().clone(), 5.0), // 2.5/s
         ],
     };
-    let processes = vec![p1, p1_slow, p2, p3, p4, p5]
+    let p6 = Process {
+        id: "several groups".to_string(),
+        display: "several groups".to_string(),
+        duration: 1.0,
+        groups: vec![
+            factory_groups.get(&"basic2".to_string()).unwrap().clone(),
+            factory_groups.get(&"basic3".to_string()).unwrap().clone()
+            ],
+        inputs: vec![
+            Stack::new(items.get("part_1").unwrap().clone(), 5.0),
+            Stack::new(items.get("part_2").unwrap().clone(), 2.0),
+        ],
+        inputs_unmod: Vec::new(),
+        outputs: vec![Stack::new(items.get("part_3").unwrap().clone(), 5.0)],
+        outputs_unmod: Vec::new(),
+    };
+    let processes = vec![p1, p1_slow, p2, p3, p4, p5, p6]
         .iter()
         .map(|p| (p.id.clone(), Rc::new(p.to_owned())))
         .collect();

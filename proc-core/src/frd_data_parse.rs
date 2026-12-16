@@ -173,7 +173,7 @@ impl FrdRecipe {
         Ok(Process {
             id: self.identifier.clone(),
             display: self.name.clone(),
-            group: factory_groups.get("assembler").unwrap().clone(), // XXX Convert many-to-many to one-to-many?
+            groups: vec![factory_groups.get("assembler").unwrap().clone()],
             duration: self.time_ms / 1000.0,
             inputs_unmod: Vec::new(),
             outputs_unmod: Vec::new(),

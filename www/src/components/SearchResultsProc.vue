@@ -125,6 +125,9 @@ const modifier_trail = computed(() => {
 
 <template>
   <USeparator color="primary" class="grid_fw" :label="process.display" />
+  <div class="proc_buttons">
+    <slot name="action_button" :factory_id="factory_id_stash" :modifiers="modifiers"></slot>
+  </div>
   <div id="in" class="proc_io rejustify-end proc-in"">
     <template v-for="input in active_process.process.inputs">
       <div>{{ input.quantity }}</div>
@@ -206,7 +209,7 @@ const modifier_trail = computed(() => {
 
 .grid_fw {
     grid-column-start: 1;
-    grid-column-end: span 4;
+    grid-column-end: span 5;
 }
 
 .proc_buttons {
@@ -214,7 +217,7 @@ const modifier_trail = computed(() => {
     place-items: center stretch;
 }
 .factory_select {
-    grid-column-start: 1;
+    grid-column-start: 2;
     grid-column-end: span 3;
     place-items: center stretch;
 }
